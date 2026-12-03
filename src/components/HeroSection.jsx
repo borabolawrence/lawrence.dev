@@ -56,6 +56,9 @@ export default function HeroSection() {
           <div className="meta-item">
             <span className="mono-label">LOCATION</span>
             <p>{personalData.location}</p>
+            {personalData.workMode && (
+              <span className="meta-subtext">{personalData.workMode}</span>
+            )}
           </div>
           <div className="meta-item">
             <span className="mono-label">PRIMARY STACK</span>

@@ -20,6 +20,7 @@ export default function ProfileSection() {
               <h4 className="mono-label accent-text">EDUCATION & CREDENTIALS</h4>
               <p>
                 {personalData.education.degree}
+                {personalData.education.period && ` (${personalData.education.period})`}
                 <br />
                 {personalData.education.institution}
               </p>
@@ -30,18 +31,47 @@ export default function ProfileSection() {
               )}
             </div>
           )}
+
+          {personalData.resumePolicy && (
+            <div className="profile-cv-callout reveal-fade">
+              <span className="mono-label accent-text">CV / RESUME</span>
+              <p>{personalData.resumePolicy}</p>
+              <a href="#contact" className="btn-brutalist btn-secondary magnetic-link">
+                REQUEST RESUME ↓
+              </a>
+            </div>
+          )}
         </div>
 
         <div className="experience-list">
           {experienceData.map((item, idx) => (
             <div key={idx} className="exp-item draw-border">
               <div className="exp-meta reveal-fade">
-                <span className="mono-label">{item.period}</span>
+                <span className="mono-label accent-text">{item.period}</span>
                 <h3>{item.role}</h3>
                 <p>{item.company}</p>
               </div>
               <div className="exp-details reveal-fade">
                 <p>{item.description}</p>
+                {item.highlights && item.highlights.length > 0 && (
+                  <ul className="highlights-list exp-highlights">
+                    {item.highlights.map((highlight, hIdx) => (
+                      <li key={hIdx}>
+                        <span className="bullet-sym">→</span>
+                        <span>{highlight}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {item.stack && item.stack.length > 0 && (
+                  <div className="project-tags exp-tags">
+                    {item.stack.map((tech, tIdx) => (
+                      <span key={tIdx} className="tech-badge">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           ))}
