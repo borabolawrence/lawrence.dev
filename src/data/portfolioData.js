@@ -153,47 +153,6 @@ export const projectsData = [
       ],
     },
   },
-  {
-    id: 'enterprise-dam-sync',
-    caseStudyTag: 'Project 03 // Enterprise Systems',
-    title: 'Internal DAM & Branch Sync',
-    theme: 'light',
-    tagline: 'Role-Based WordPress Asset Manager & Multi-Branch Reporting Pipeline',
-    techStack: [
-      'PHP & WordPress API',
-      'Custom SQL',
-      'RBAC',
-      'MySQL Binary Replication',
-      'PowerShell & XML',
-      'TAP VPN',
-    ],
-    description: [
-      'Built and maintained production internal systems for multi-branch retail operations—spanning an internal WordPress Digital Asset Management plugin with Role-Based Access Control (RBAC) and custom SQL queries against the WordPress database.',
-      'Complemented application development with automated PowerShell retail sales and inventory reporting (SQL → XML → Excel VLOOKUP/Pivot Tables) backed by MySQL binary replication and TAP VPN branch-to-main-server synchronization.',
-    ],
-    highlights: [
-      'Granular RBAC permissions: enforces role-scoped asset access and upload workflows inside WordPress.',
-      'Automated reporting pipeline: PowerShell executes optimized SQL queries, exports structured XML, and feeds supplier-ready Excel workbooks.',
-      'Resilient branch sync: MySQL binary replication over TAP VPN certificates and domain integration keeps branch records consistent.',
-    ],
-    accessNote:
-      'Proprietary enterprise system — sanitized architecture walkthrough available upon inquiry.',
-    architecture: {
-      title: 'Enterprise Systems Architecture',
-      nodes: [
-        { type: 'single', label: 'Branch DBs (TAP VPN + Domain)' },
-        { type: 'connector', symbol: '↓' },
-        {
-          type: 'split',
-          items: ['MySQL Binary Replication', 'PowerShell → SQL → XML'],
-        },
-        { type: 'connector', symbol: '↓' },
-        { type: 'single', label: 'WP DAM Plugin (PHP + Custom SQL)' },
-        { type: 'connector', symbol: '↓' },
-        { type: 'single', label: 'RBAC Access & Supplier Reports', highlight: true },
-      ],
-    },
-  },
 ]
 
 export const skillsMatrix = {

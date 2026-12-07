@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { personalData } from '../data/portfolioData'
 import PaletteSwitcher from './PaletteSwitcher'
 
-export default function Navbar({ onReplayIntro, currentPalette, onPaletteChange }) {
+export default function Navbar({ onReplayIntro, currentPalette, onPaletteChange, onOpenContact }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   useEffect(() => {
@@ -77,9 +77,16 @@ export default function Navbar({ onReplayIntro, currentPalette, onPaletteChange 
             </a>
           </li>
           <li>
-            <a href="#contact" className="magnetic-link nav-contact-highlight" onClick={closeMenu}>
+            <button
+              type="button"
+              className="magnetic-link nav-contact-highlight nav-contact-btn"
+              onClick={() => {
+                closeMenu()
+                onOpenContact?.('hiring')
+              }}
+            >
               CONTACT
-            </a>
+            </button>
           </li>
         </ul>
       </div>

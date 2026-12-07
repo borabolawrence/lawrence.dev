@@ -1,7 +1,7 @@
 import SplitText from './common/SplitText'
 import { personalData, experienceData } from '../data/portfolioData'
 
-export default function ProfileSection() {
+export default function ProfileSection({ onOpenContact }) {
   return (
     <section id="profile" className="profile-section panel dark-block" data-color="dark">
       <div className="profile-grid">
@@ -36,9 +36,13 @@ export default function ProfileSection() {
             <div className="profile-cv-callout reveal-fade">
               <span className="mono-label accent-text">CV / RESUME</span>
               <p>{personalData.resumePolicy}</p>
-              <a href="#contact" className="btn-brutalist btn-secondary magnetic-link">
-                REQUEST RESUME ↓
-              </a>
+              <button
+                type="button"
+                onClick={() => onOpenContact?.('resume')}
+                className="btn-brutalist btn-secondary magnetic-link"
+              >
+                REQUEST RESUME ↗
+              </button>
             </div>
           )}
         </div>

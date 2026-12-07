@@ -58,7 +58,7 @@ function FlowDiagram({ flowDiagram }) {
   )
 }
 
-export default function ProjectShowcase() {
+export default function ProjectShowcase({ onOpenContact }) {
   return (
     <>
       {projectsData.map((project, index) => {
@@ -114,9 +114,13 @@ export default function ProjectShowcase() {
 
             {!project.repoUrl && project.accessNote && (
               <div className="project-action-row project-private-row reveal-fade">
-                <a href="#contact" className="btn-brutalist btn-secondary magnetic-link">
-                  REQUEST WALKTHROUGH ✉
-                </a>
+                <button
+                  type="button"
+                  onClick={() => onOpenContact?.('resume')}
+                  className="btn-brutalist btn-secondary magnetic-link"
+                >
+                  INQUIRE / REQUEST CV ✉
+                </button>
                 <span className="mono-label project-access-note">{project.accessNote}</span>
               </div>
             )}
