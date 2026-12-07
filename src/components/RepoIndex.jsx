@@ -2,6 +2,30 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import SplitText from './common/SplitText'
 import { personalData } from '../data/portfolioData'
 
+const FEATURED_REPO_ORDER = ['KWIP-Image', 'KWIP-Animation']
+
+function curateRepositories(list) {
+  const clean = list.filter(
+    (repo) =>
+      !repo.fork &&
+      !repo.archived &&
+      repo.name.toLowerCase() !== personalData.contact.githubUsername.toLowerCase(),
+  )
+
+  return clean
+    .sort((a, b) => {
+      const aFeaturedIdx = FEATURED_REPO_ORDER.indexOf(a.name)
+      const bFeaturedIdx = FEATURED_REPO_ORDER.indexOf(b.name)
+      if (aFeaturedIdx !== -1 || bFeaturedIdx !== -1) {
+        if (aFeaturedIdx === -1) return 1
+        if (bFeaturedIdx === -1) return -1
+        return aFeaturedIdx - bFeaturedIdx
+      }
+      return (b.stargazers_count || 0) - (a.stargazers_count || 0)
+    })
+    .slice(0, 6)
+}
+
 export default function RepoIndex({ onReposLoaded }) {
   const [repos, setRepos] = useState([])
   const [loading, setLoading] = useState(true)
@@ -33,13 +57,14 @@ export default function RepoIndex({ onReposLoaded }) {
 
     try {
       const response = await fetch(
-        `https://api.github.com/users/${personalData.contact.githubUsername}/repos?sort=updated&per_page=6`,
+        `https://api.github.com/users/${personalData.contact.githubUsername}/repos?sort=updated&per_page=15`,
         { signal: controller.signal },
       )
       clearTimeout(timeoutId)
       if (!response.ok) throw new Error(`Status: ${response.status}`)
-      const data = await response.json()
-      if (Array.isArray(data) && data.length > 0) {
+      const rawData = await response.json()
+      const data = Array.isArray(rawData) ? curateRepositories(rawData) : []
+      if (data.length > 0) {
         setRepos(data)
         if (onReposLoaded) onReposLoaded(data)
         try {
@@ -152,9 +177,16 @@ export default function RepoIndex({ onReposLoaded }) {
             <article key={repo.id} className="repo-card">
               <div className="repo-top">
                 <h3 className="repo-name">{repo.name}</h3>
-                <span className="repo-lang mono-label">{repo.language || 'N/A'}</span>
+                <div className="repo-meta-badges">
+                  {repo.stargazers_count > 0 && (
+                    <span className="repo-lang mono-label">★ {repo.stargazers_count}</span>
+                  )}
+                  <span className="repo-lang mono-label">{repo.language || 'CODE'}</span>
+                </div>
               </div>
-              <p className="repo-desc">{repo.description || 'No description provided.'}</p>
+              <p className="repo-desc">
+                {repo.description || 'Active engineering repository on GitHub.'}
+              </p>
               <a
                 href={repo.html_url}
                 target="_blank"
@@ -165,6 +197,17 @@ export default function RepoIndex({ onReposLoaded }) {
               </a>
             </article>
           ))}
+      </div>
+
+      <div className="repo-footer-action reveal-fade">
+        <a
+          href={personalData.contact.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-brutalist btn-secondary magnetic-link"
+        >
+          VIEW FULL GITHUB ARCHIVE ↗
+        </a>
       </div>
     </section>
   )

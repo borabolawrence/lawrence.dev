@@ -2,7 +2,7 @@ import { useState } from 'react'
 import SplitText from './common/SplitText'
 import { personalData } from '../data/portfolioData'
 
-export default function ContactSection() {
+export default function ContactSection({ onOpenContact }) {
   const { email, github, linkedin } = personalData.contact
   const [copied, setCopied] = useState(false)
 
@@ -20,6 +20,7 @@ export default function ContactSection() {
         <div className="contact-header-status reveal-fade">
           <span className="mono-label" style={{ opacity: 0.9 }}>
             ● {personalData.status}
+            {personalData.workMode ? ` · ${personalData.workMode.toUpperCase()}` : ''}
           </span>
         </div>
 
@@ -28,8 +29,31 @@ export default function ContactSection() {
         </h2>
 
         <p className="contact-subtitle reveal-fade">
-          Interested in working together or hiring? Reach out directly via email or LinkedIn.
+          Interested in working together or reviewing my resume? Launch the direct message composer
+          and I will get back to you within 24 hours.
         </p>
+
+        <div className="contact-modal-launchpad reveal-fade">
+          <button
+            type="button"
+            onClick={() => onOpenContact?.('hiring')}
+            className="btn-brutalist contact-launch-primary magnetic-link"
+          >
+            <span>OPEN CONTACT FORM</span>
+            <span className="btn-dispatch-arrow" aria-hidden="true">
+              ↗
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenContact?.('resume')}
+            className="btn-brutalist contact-launch-secondary magnetic-link"
+          >
+            <span>REQUEST FULL RESUME</span>
+            <span aria-hidden="true">✉</span>
+          </button>
+        </div>
 
         <div className="contact-links reveal-fade">
           {email && (

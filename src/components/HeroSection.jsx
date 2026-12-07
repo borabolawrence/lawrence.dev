@@ -1,6 +1,6 @@
 import { personalData, heroData } from '../data/portfolioData'
 
-export default function HeroSection() {
+export default function HeroSection({ onOpenContact }) {
   return (
     <section id="hero" className="hero-section" data-color="light">
       <div className="hero-grid">
@@ -24,9 +24,13 @@ export default function HeroSection() {
           <a href="#work" className="btn-brutalist btn-primary magnetic-link">
             VIEW PROJECTS ↓
           </a>
-          <a href="#contact" className="btn-brutalist btn-secondary magnetic-link">
+          <button
+            type="button"
+            onClick={() => onOpenContact?.('hiring')}
+            className="btn-brutalist btn-secondary magnetic-link"
+          >
             GET IN TOUCH ✉
-          </a>
+          </button>
           <div className="hero-social-links">
             <a
               href={personalData.contact.github}
@@ -56,6 +60,9 @@ export default function HeroSection() {
           <div className="meta-item">
             <span className="mono-label">LOCATION</span>
             <p>{personalData.location}</p>
+            {personalData.workMode && (
+              <span className="meta-subtext">{personalData.workMode}</span>
+            )}
           </div>
           <div className="meta-item">
             <span className="mono-label">PRIMARY STACK</span>
