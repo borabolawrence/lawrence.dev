@@ -11,6 +11,7 @@ import SkillsSection from './components/SkillsSection'
 import RepoIndex from './components/RepoIndex'
 import ProfileSection from './components/ProfileSection'
 import ContactSection from './components/ContactSection'
+import ContactModal from './components/ContactModal'
 
 import { checkShouldPlayIntro } from './utils/introUtils'
 import { initSmoothScroll } from './utils/smoothScroll'
@@ -27,7 +28,16 @@ export default function App() {
   const [shouldRunIntro, setShouldRunIntro] = useState(() => checkShouldPlayIntro())
   const [currentPalette, setCurrentPalette] = useState(() => getSavedPalette())
   const [repoCount, setRepoCount] = useState(0)
+  const [contactModal, setContactModal] = useState({ isOpen: false, intent: 'resume' })
   const containerRef = useRef(null)
+
+  const openContactModal = useCallback((intent = 'resume') => {
+    setContactModal({ isOpen: true, intent })
+  }, [])
+
+  const closeContactModal = useCallback(() => {
+    setContactModal((prev) => ({ ...prev, isOpen: false }))
+  }, [])
 
   // Ensure saved palette is applied to DOM on initial render
   useEffect(() => {
@@ -109,15 +119,21 @@ export default function App() {
         onReplayIntro={handleReplayIntro}
         currentPalette={currentPalette}
         onPaletteChange={setCurrentPalette}
+        onOpenContact={openContactModal}
       />
       <main>
-        <HeroSection />
-        <ProjectShowcase />
+        <HeroSection onOpenContact={openContactModal} />
+        <ProjectShowcase onOpenContact={openContactModal} />
         <SkillsSection />
         <RepoIndex onReposLoaded={handleReposLoaded} />
-        <ProfileSection />
-        <ContactSection />
+        <ProfileSection onOpenContact={openContactModal} />
+        <ContactSection onOpenContact={openContactModal} />
       </main>
+      <ContactModal
+        isOpen={contactModal.isOpen}
+        initialIntent={contactModal.intent}
+        onClose={closeContactModal}
+      />
     </div>
   )
 }

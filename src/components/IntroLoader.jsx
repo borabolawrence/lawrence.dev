@@ -142,8 +142,13 @@ export default function IntroLoader({ onComplete }) {
         '-=0.3',
       )
 
-    // Keyboard support: Press Space or Enter to proceed
+    // Keyboard support: Press Space or Enter to proceed, Escape to skip immediately
     const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !exitTimelineRef.current) {
+        e.preventDefault()
+        handleProceed()
+        return
+      }
       if ((e.key === 'Enter' || e.key === ' ') && !exitTimelineRef.current) {
         e.preventDefault()
         handleProceed()
@@ -183,8 +188,17 @@ export default function IntroLoader({ onComplete }) {
             {personalData.shortName} // CALIBRATION ENGINE
           </span>
         </div>
-        <div className="hidden sm:block text-white/50 text-[11px] tracking-widest">
-          {personalData.location} &bull; {personalData.coordinates}
+        <div className="flex items-center gap-4">
+          <div className="hidden sm:block text-white/50 text-[11px] tracking-widest">
+            {personalData.location} &bull; {personalData.coordinates}
+          </div>
+          <button
+            type="button"
+            onClick={() => handleProceed()}
+            className="px-2.5 py-1 border border-white/25 hover:border-white text-[10px] sm:text-[11px] uppercase tracking-wider text-white/80 hover:text-white transition-colors cursor-pointer"
+          >
+            SKIP INTRO →
+          </button>
         </div>
       </div>
 
