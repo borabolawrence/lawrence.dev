@@ -26,10 +26,15 @@ const skillCategories = [
 
 export default function SkillsSection() {
   return (
-    <section id="skills" className="skills-section panel light-block" data-color="light">
+    <section
+      id="skills"
+      aria-labelledby="skills-heading"
+      className="skills-section panel light-block"
+      data-color="light"
+    >
       <div className="section-header">
         <span className="mono-label accent-text reveal-fade">CORE CAPABILITIES</span>
-        <h2 className="display-title auto-split">
+        <h2 id="skills-heading" className="display-title auto-split">
           <SplitText text="Technical Competencies" />
         </h2>
         <p className="reveal-fade section-desc">

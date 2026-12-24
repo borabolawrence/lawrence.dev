@@ -9,22 +9,28 @@ export default function ContactSection({ onOpenContact }) {
   const handleCopyEmail = (e) => {
     e.preventDefault()
     if (!email) return
-    navigator.clipboard.writeText(email)
+    navigator.clipboard?.writeText(email).catch(() => {})
     setCopied(true)
     setTimeout(() => setCopied(false), 2500)
   }
 
   return (
-    <section id="contact" className="contact-section panel" data-color="accent">
+    <section
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="contact-section panel"
+      data-color="accent"
+    >
       <div className="contact-content">
         <div className="contact-header-status reveal-fade">
           <span className="mono-label" style={{ opacity: 0.9 }}>
-            ● {personalData.status}
+            <span aria-hidden="true">● </span>
+            {personalData.status}
             {personalData.workMode ? ` · ${personalData.workMode.toUpperCase()}` : ''}
           </span>
         </div>
 
-        <h2 className="massive-text auto-split">
+        <h2 id="contact-heading" className="massive-text auto-split">
           <SplitText text={'INITIATE\nCONTACT'} />
         </h2>
 
@@ -67,8 +73,17 @@ export default function ContactSection({ onOpenContact }) {
                 onClick={handleCopyEmail}
                 aria-label="Copy email address"
               >
-                {copied ? '✓ COPIED' : 'COPY EMAIL'}
+                {copied ? (
+                  <>
+                    <span aria-hidden="true">✓ </span>COPIED
+                  </>
+                ) : (
+                  'COPY EMAIL'
+                )}
               </button>
+              <span className="sr-only" role="status" aria-live="polite">
+                {copied ? 'Email address copied to clipboard.' : ''}
+              </span>
             </div>
           )}
 
@@ -80,7 +95,8 @@ export default function ContactSection({ onOpenContact }) {
                 rel="noopener noreferrer"
                 className="hover-underline magnetic-link"
               >
-                LinkedIn <span className="hover-arrow">↗</span>
+                LinkedIn <span className="hover-arrow" aria-hidden="true">↗</span>
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             )}
             {github && (
@@ -90,20 +106,21 @@ export default function ContactSection({ onOpenContact }) {
                 rel="noopener noreferrer"
                 className="hover-underline magnetic-link"
               >
-                GitHub Profile <span className="hover-arrow">↗</span>
+                GitHub Profile <span className="hover-arrow" aria-hidden="true">↗</span>
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             )}
           </div>
         </div>
 
-        <div className="contact-footer reveal-fade">
+        <footer className="contact-footer reveal-fade">
           <span className="mono-label">
             © {personalData.year} {personalData.name} — ALL RIGHTS RESERVED
           </span>
           <span className="mono-label">
             {personalData.location} ({personalData.coordinates})
           </span>
-        </div>
+        </footer>
       </div>
     </section>
   )

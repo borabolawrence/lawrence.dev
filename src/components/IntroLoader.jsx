@@ -31,6 +31,13 @@ export default function IntroLoader({ onComplete }) {
     const finalPalette = paletteToUse || selectedPaletteRef.current
     applyPaletteToDOM(finalPalette)
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReducedMotion) {
+      document.body.style.overflow = ''
+      if (onCompleteRef.current) onCompleteRef.current(finalPalette)
+      return
+    }
+
     const exitTl = gsap.timeline({
       onComplete: () => {
         document.body.style.overflow = ''
@@ -48,6 +55,40 @@ export default function IntroLoader({ onComplete }) {
 
   useEffect(() => {
     document.body.style.overflow = 'hidden'
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    // Keyboard support: Press Space or Enter (outside controls) to proceed, Escape to skip immediately
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !exitTimelineRef.current) {
+        e.preventDefault()
+        handleProceed()
+        return
+      }
+      if ((e.key === 'Enter' || e.key === ' ') && !exitTimelineRef.current) {
+        if (e.target instanceof Element && e.target.closest('button, a, input, textarea, [role="button"]')) {
+          return
+        }
+        e.preventDefault()
+        handleProceed()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+
+    if (prefersReducedMotion) {
+      gsap.set(counterContainerRef.current, { opacity: 0, pointerEvents: 'none' })
+      gsap.set(paletteContainerRef.current, { opacity: 1, y: 0, pointerEvents: 'auto' })
+      gsap.set('.monolith-col', { opacity: 1, y: 0 })
+      gsap.set('.palette-bottom-bar', { opacity: 1, y: 0 })
+      if (statusRef.current) {
+        statusRef.current.textContent = 'SYSTEM // READY FOR CALIBRATION'
+      }
+      queueMicrotask(() => setIsReadyToProceed(true))
+      return () => {
+        if (exitTimelineRef.current) exitTimelineRef.current.kill()
+        window.removeEventListener('keydown', handleKeyDown)
+        document.body.style.overflow = ''
+      }
+    }
 
     // Initial state setup via GSAP set (avoids sudden style jumps)
     gsap.set(paletteContainerRef.current, { opacity: 0, y: 30, pointerEvents: 'none' })
@@ -142,20 +183,6 @@ export default function IntroLoader({ onComplete }) {
         '-=0.3',
       )
 
-    // Keyboard support: Press Space or Enter to proceed, Escape to skip immediately
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && !exitTimelineRef.current) {
-        e.preventDefault()
-        handleProceed()
-        return
-      }
-      if ((e.key === 'Enter' || e.key === ' ') && !exitTimelineRef.current) {
-        e.preventDefault()
-        handleProceed()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-
     return () => {
       masterTl.kill()
       if (exitTimelineRef.current) exitTimelineRef.current.kill()
@@ -172,46 +199,52 @@ export default function IntroLoader({ onComplete }) {
   return (
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-[999] bg-[#0A0A0C] text-[#F5F5F7] flex flex-col justify-between p-4 sm:p-8 lg:p-12 font-mono select-none overflow-y-auto lg:overflow-hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="intro-dialog-title"
+      data-lenis-prevent
+      className="intro-loader-overlay fixed inset-0 z-[999] bg-[#0A0A0C] text-[#F5F5F7] flex flex-col justify-between gap-3 p-4 sm:p-8 lg:p-12 font-mono select-none overflow-y-auto overscroll-contain"
     >
       {/* Top Header Status Bar */}
-      <div className="flex justify-between items-center text-[11px] sm:text-xs tracking-wider border-b border-white/10 pb-3 sm:pb-4 shrink-0">
-        <div className="flex items-center gap-2 sm:gap-2.5">
+      <div className="intro-topbar flex justify-between items-center gap-2 text-[11px] sm:text-xs tracking-wider border-b border-white/10 pb-3 sm:pb-4 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <span
+            aria-hidden="true"
             className="inline-block w-2.5 h-2.5 rounded-full transition-all duration-300 shrink-0"
             style={{
               backgroundColor: selectedPalette.accent,
               boxShadow: `0 0 10px ${selectedPalette.accent}`,
             }}
           />
-          <span className="font-bold truncate">
+          <span className="intro-topbar-label font-bold truncate">
             {personalData.shortName} // CALIBRATION ENGINE
           </span>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="hidden sm:block text-white/50 text-[11px] tracking-widest">
+        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+          <div className="hidden md:block text-white/50 text-[11px] tracking-widest">
             {personalData.location} &bull; {personalData.coordinates}
           </div>
           <button
             type="button"
             onClick={() => handleProceed()}
-            className="px-2.5 py-1 border border-white/25 hover:border-white text-[10px] sm:text-[11px] uppercase tracking-wider text-white/80 hover:text-white transition-colors cursor-pointer"
+            className="px-2.5 py-1 border border-white/25 hover:border-white text-[10px] sm:text-[11px] uppercase tracking-wider text-white/80 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
           >
-            SKIP INTRO →
+            SKIP INTRO <span aria-hidden="true">→</span>
           </button>
         </div>
       </div>
 
       {/* Center Interactive Stage */}
-      <div className="relative my-auto w-full max-w-7xl mx-auto flex items-center justify-center min-h-[280px] sm:min-h-[360px] py-4 sm:py-0">
+      <div className="intro-stage relative my-auto shrink-0 w-full max-w-7xl mx-auto flex items-center justify-center min-h-[240px] sm:min-h-[320px] py-3 sm:py-0">
         {/* STEP 1: INITIAL BOOT COUNTER */}
         <div
           ref={counterContainerRef}
-          className="absolute inset-0 flex flex-col justify-center items-start space-y-4 max-w-3xl pointer-events-none"
+          aria-hidden="true"
+          className="intro-counter-stage absolute inset-0 flex flex-col justify-center items-start space-y-3 sm:space-y-4 max-w-3xl pointer-events-none"
         >
           <div
             ref={counterRef}
-            className="text-6xl sm:text-9xl font-extrabold tracking-tighter"
+            className="intro-counter text-6xl sm:text-9xl font-extrabold tracking-tighter"
             style={{ fontFamily: 'var(--font-display)' }}
           >
             00%
@@ -219,7 +252,7 @@ export default function IntroLoader({ onComplete }) {
 
           <div ref={titleRef} className="space-y-1">
             <div
-              className="text-2xl sm:text-4xl font-bold uppercase tracking-tight"
+              className="intro-title-name text-2xl sm:text-4xl font-bold uppercase tracking-tight"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               {personalData.name}
@@ -232,7 +265,7 @@ export default function IntroLoader({ onComplete }) {
             </div>
           </div>
 
-          <div className="w-full h-1 bg-white/10 overflow-hidden mt-6">
+          <div className="w-full h-1 bg-white/10 overflow-hidden mt-4 sm:mt-6">
             <div
               ref={progressLineRef}
               className="h-full origin-left scale-x-0"
@@ -244,10 +277,10 @@ export default function IntroLoader({ onComplete }) {
         {/* STEP 2: EDITORIAL PALETTE MONOLITHS */}
         <div
           ref={paletteContainerRef}
-          className="w-full flex flex-col justify-center space-y-4 sm:space-y-6"
+          className="intro-palette-wrap w-full flex flex-col justify-center gap-3.5 sm:gap-6"
         >
           {/* Header Row */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-1.5 sm:gap-2 border-b border-white/10 pb-3 sm:pb-4">
+          <div className="intro-palette-header flex flex-col sm:flex-row sm:items-end justify-between gap-1 sm:gap-2 border-b border-white/10 pb-2.5 sm:pb-4">
             <div>
               <span
                 className="text-[10px] sm:text-[11px] uppercase tracking-widest font-bold block"
@@ -256,26 +289,33 @@ export default function IntroLoader({ onComplete }) {
                 COLOR CALIBRATION // 06 PALETTES
               </span>
               <h2
-                className="text-xl sm:text-3xl font-extrabold uppercase tracking-tight mt-0.5 sm:mt-1"
+                id="intro-dialog-title"
+                className="intro-palette-title text-xl sm:text-3xl font-extrabold uppercase tracking-tight mt-0.5 sm:mt-1"
                 style={{ fontFamily: 'var(--font-display)' }}
               >
                 SELECT ATMOSPHERE
               </h2>
             </div>
-            <div className="text-[10px] sm:text-xs text-white/50 tracking-wider">
+            <div className="intro-palette-hint text-[10px] sm:text-xs text-white/50 tracking-wider">
               TAP TO SELECT &bull; ENTER TO LAUNCH
             </div>
           </div>
 
           {/* 6 Monolithic Editorial Columns */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5 w-full">
+          <div
+            role="group"
+            aria-label="Color palette options"
+            className="intro-palette-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5 w-full"
+          >
             {palettes.map((p) => {
               const isSelected = selectedPalette.id === p.id
               return (
-                <div
+                <button
                   key={p.id}
+                  type="button"
+                  aria-pressed={isSelected}
                   onClick={() => handleSelectPalette(p)}
-                  className={`monolith-col group relative p-3 sm:p-4 border cursor-pointer transition-all duration-300 flex flex-col justify-between min-h-[122px] sm:min-h-[200px] lg:min-h-[260px] bg-[#111114]/80 hover:bg-[#16161A] ${
+                  className={`monolith-col intro-monolith-card group relative w-full text-left p-3 sm:p-4 border cursor-pointer transition-all duration-300 flex flex-col justify-between min-h-[116px] sm:min-h-[190px] lg:min-h-[260px] bg-[#111114]/80 hover:bg-[#16161A] ${
                     isSelected ? 'border-white' : 'border-white/15 hover:border-white/40'
                   }`}
                   style={{
@@ -286,11 +326,12 @@ export default function IntroLoader({ onComplete }) {
                   }}
                 >
                   {/* Top: Index & Status */}
-                  <div className="flex justify-between items-center text-xs">
+                  <div className="flex justify-between items-center w-full text-xs">
                     <span className="text-white/40 font-mono tracking-wider text-[10px] sm:text-[11px]">
                       [{p.num}]
                     </span>
                     <span
+                      aria-hidden="true"
                       className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full transition-transform duration-300 ${
                         isSelected ? 'scale-125' : 'scale-90 opacity-40'
                       }`}
@@ -302,24 +343,24 @@ export default function IntroLoader({ onComplete }) {
                   </div>
 
                   {/* Middle: Display Title */}
-                  <div className="my-auto py-1.5 sm:py-2">
-                    <h3
-                      className="text-sm sm:text-lg lg:text-xl font-bold tracking-tight text-white group-hover:text-white leading-tight"
+                  <div className="my-auto py-1 sm:py-2 w-full">
+                    <span
+                      className="intro-monolith-name block text-sm sm:text-lg lg:text-xl font-bold tracking-tight text-white group-hover:text-white leading-tight"
                       style={{ fontFamily: 'var(--font-display)' }}
                     >
                       {p.label}
-                    </h3>
-                    <p
-                      className="text-[9px] sm:text-[10px] tracking-wider uppercase font-mono mt-0.5 sm:mt-1 font-semibold truncate"
+                    </span>
+                    <span
+                      className="intro-monolith-sub block text-[9px] sm:text-[10px] tracking-wider uppercase font-mono mt-0.5 sm:mt-1 font-semibold truncate"
                       style={{ color: isSelected ? p.accent : 'rgba(255, 255, 255, 0.45)' }}
                     >
                       {p.subtitle}
-                    </p>
+                    </span>
                   </div>
 
                   {/* Bottom: Solid Color Pillar & Active Pill */}
-                  <div className="space-y-1.5 sm:space-y-2 pt-2 sm:pt-2.5 border-t border-white/10">
-                    <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                  <div className="intro-monolith-footer w-full space-y-1.5 sm:space-y-2 pt-1.5 sm:pt-2.5 border-t border-white/10">
+                    <div aria-hidden="true" className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
                       <div
                         className="h-full transition-all duration-300 origin-left"
                         style={{
@@ -328,25 +369,26 @@ export default function IntroLoader({ onComplete }) {
                         }}
                       />
                     </div>
-                    <div className="flex justify-between items-center text-[9px] sm:text-[10px] font-mono">
-                      <span className="text-white/40">{p.accent}</span>
+                    <div className="flex justify-between items-center gap-1 text-[9px] sm:text-[10px] font-mono">
+                      <span className="intro-monolith-hex text-white/40 truncate">{p.accent}</span>
                       <span
-                        className="font-bold tracking-widest text-[8px] sm:text-[9px]"
+                        className="font-bold tracking-widest text-[8px] sm:text-[9px] shrink-0"
                         style={{ color: isSelected ? p.accent : 'rgba(255, 255, 255, 0.3)' }}
                       >
                         {isSelected ? '✓ ACTIVE' : 'SELECT'}
                       </span>
                     </div>
                   </div>
-                </div>
+                </button>
               )
             })}
           </div>
 
           {/* Bottom Action Bar */}
-          <div className="palette-bottom-bar flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 pt-3 sm:pt-4 border-t border-white/10">
+          <div className="palette-bottom-bar intro-bottom-bar flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-4 pt-2.5 sm:pt-4 border-t border-white/10">
             <div className="text-[11px] sm:text-xs text-white/70 flex items-center gap-2 text-center sm:text-left">
               <span
+                aria-hidden="true"
                 className="w-2.5 h-2.5 rounded-full inline-block shrink-0"
                 style={{
                   backgroundColor: selectedPalette.accent,
@@ -355,16 +397,16 @@ export default function IntroLoader({ onComplete }) {
               />
               <span>
                 CURRENT: <strong className="text-white">{selectedPalette.name}</strong>{' '}
-                <span className="hidden sm:inline">({selectedPalette.subtitle})</span>
+                <span className="hidden md:inline">({selectedPalette.subtitle})</span>
               </span>
             </div>
 
-            <div className="flex items-center gap-4 w-full sm:w-auto">
+            <div className="intro-launch-wrap flex items-center gap-4 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => handleProceed()}
                 disabled={!isReadyToProceed}
-                className="w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-3.5 text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 border shadow-lg"
+                className="intro-launch-btn w-full sm:w-auto px-6 sm:px-8 py-2.5 sm:py-3.5 text-xs font-bold uppercase tracking-wider transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 border shadow-lg whitespace-nowrap"
                 style={{
                   backgroundColor: selectedPalette.accent,
                   color: selectedPalette.accentContrast || '#FFFFFF',
@@ -372,7 +414,7 @@ export default function IntroLoader({ onComplete }) {
                   boxShadow: `0 0 20px ${selectedPalette.accentGlow || 'rgba(0,0,0,0.3)'}`,
                 }}
               >
-                ENTER PORTFOLIO →
+                ENTER PORTFOLIO <span aria-hidden="true">→</span>
               </button>
             </div>
           </div>
@@ -380,11 +422,11 @@ export default function IntroLoader({ onComplete }) {
       </div>
 
       {/* Bottom Status Footer */}
-      <div className="flex justify-between items-center text-[11px] sm:text-xs tracking-wider border-t border-white/10 pt-3 sm:pt-4 shrink-0">
-        <span ref={statusRef} className="text-white/40">
+      <div className="intro-footer flex justify-between items-center text-[11px] sm:text-xs tracking-wider border-t border-white/10 pt-2.5 sm:pt-4 shrink-0">
+        <span ref={statusRef} role="status" aria-live="polite" className="text-white/40 truncate">
           SYSTEM // INITIALIZING
         </span>
-        <span className="text-white/30 hidden sm:inline">
+        <span className="text-white/30 hidden md:inline">
           PRESS ENTER OR SPACE TO LAUNCH
         </span>
       </div>

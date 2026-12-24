@@ -3,10 +3,15 @@ import { personalData, experienceData } from '../data/portfolioData'
 
 export default function ProfileSection({ onOpenContact }) {
   return (
-    <section id="profile" className="profile-section panel dark-block" data-color="dark">
+    <section
+      id="profile"
+      aria-labelledby="profile-heading"
+      className="profile-section panel dark-block"
+      data-color="dark"
+    >
       <div className="profile-grid">
         <div className="profile-sticky">
-          <h2 className="display-title auto-split">
+          <h2 id="profile-heading" className="display-title auto-split">
             <SplitText text="Profile" />
           </h2>
           {personalData.bio.map((paragraph, idx) => (
@@ -17,7 +22,7 @@ export default function ProfileSection({ onOpenContact }) {
 
           {personalData.education && (
             <div className="education reveal-fade" style={{ marginTop: '3rem' }}>
-              <h4 className="mono-label accent-text">EDUCATION & CREDENTIALS</h4>
+              <h3 className="mono-label accent-text">EDUCATION &amp; CREDENTIALS</h3>
               <p>
                 {personalData.education.degree}
                 {personalData.education.period && ` (${personalData.education.period})`}
@@ -41,7 +46,7 @@ export default function ProfileSection({ onOpenContact }) {
                 onClick={() => onOpenContact?.('resume')}
                 className="btn-brutalist btn-secondary magnetic-link"
               >
-                REQUEST RESUME ↗
+                REQUEST RESUME <span aria-hidden="true">↗</span>
               </button>
             </div>
           )}
@@ -61,7 +66,7 @@ export default function ProfileSection({ onOpenContact }) {
                   <ul className="highlights-list exp-highlights">
                     {item.highlights.map((highlight, hIdx) => (
                       <li key={hIdx}>
-                        <span className="bullet-sym">→</span>
+                        <span className="bullet-sym" aria-hidden="true">→</span>
                         <span>{highlight}</span>
                       </li>
                     ))}

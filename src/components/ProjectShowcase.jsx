@@ -12,7 +12,7 @@ function ArchitectureDiagram({ architecture }) {
         {architecture.nodes.map((node, idx) => {
           if (node.type === 'connector') {
             return (
-              <div key={idx} className="connector draw-line">
+              <div key={idx} className="connector draw-line" aria-hidden="true">
                 {node.symbol}
               </div>
             )
@@ -50,7 +50,9 @@ function FlowDiagram({ flowDiagram }) {
               <span className="mono-label">{step.label}</span>
               <p>{step.sub}</p>
             </div>
-            {idx < flowDiagram.steps.length - 1 && <div className="flow-arrow draw-line">→</div>}
+            {idx < flowDiagram.steps.length - 1 && (
+              <div className="flow-arrow draw-line" aria-hidden="true">→</div>
+            )}
           </Fragment>
         ))}
       </div>
@@ -91,7 +93,7 @@ export default function ProjectShowcase({ onOpenContact }) {
                 <ul className="highlights-list">
                   {project.highlights.map((highlight, idx) => (
                     <li key={idx}>
-                      <span className="bullet-sym">→</span>
+                      <span className="bullet-sym" aria-hidden="true">→</span>
                       <span>{highlight}</span>
                     </li>
                   ))}
@@ -107,7 +109,8 @@ export default function ProjectShowcase({ onOpenContact }) {
                   rel="noopener noreferrer"
                   className="btn-brutalist btn-primary magnetic-link"
                 >
-                  VIEW REPOSITORY ↗
+                  VIEW REPOSITORY <span aria-hidden="true">↗</span>
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </div>
             )}
@@ -119,7 +122,7 @@ export default function ProjectShowcase({ onOpenContact }) {
                   onClick={() => onOpenContact?.('resume')}
                   className="btn-brutalist btn-secondary magnetic-link"
                 >
-                  INQUIRE / REQUEST CV ✉
+                  INQUIRE / REQUEST CV <span aria-hidden="true">✉</span>
                 </button>
                 <span className="mono-label project-access-note">{project.accessNote}</span>
               </div>
@@ -153,12 +156,13 @@ export default function ProjectShowcase({ onOpenContact }) {
           <section
             key={project.id}
             id={sectionId}
+            aria-labelledby={`${sectionId}-heading`}
             className={`project-showcase ${isLight ? 'light-block' : 'dark-block'} panel`}
             data-color={project.theme}
           >
             <div className="project-header">
               <span className="mono-label accent-text reveal-fade">{project.caseStudyTag}</span>
-              <h2 className="display-title auto-split">
+              <h2 id={`${sectionId}-heading`} className="display-title auto-split">
                 <SplitText text={project.title} />
               </h2>
               {project.tagline && <p className="tagline reveal-fade">{project.tagline}</p>}
