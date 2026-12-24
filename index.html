@@ -9,10 +9,14 @@
   <title>Lawrence Borabo — Web Developer | WordPress, PHP &amp; Next.js</title>
   <meta name="title" content="Lawrence Borabo — Web Developer | WordPress, PHP &amp; Next.js" />
   <meta name="description"
-    content="Portfolio of Lawrence Borabo, Junior Web Developer based in Dagupan City, Philippines. Specializing in WordPress performance plugins, PHP backend systems, and modern Next.js applications." />
+    content="Portfolio of Lawrence Borabo, Junior Web Developer in Dagupan City, PH, specializing in WordPress plugins, PHP systems, MySQL, and Next.js web apps." />
   <meta name="keywords"
     content="Lawrence Borabo, Web Developer, WordPress Developer, PHP Developer, Next.js Developer, React Developer, Full Stack Developer, Philippines Web Developer, Dagupan City Developer, KWIP Image, KWIP Animation, Invite Me, RBAC, MySQL Binary Replication, PowerShell Automation, GSAP, Web Performance" />
   <meta name="author" content="Lawrence Borabo" />
+  <meta name="application-name" content="Lawrence Borabo Portfolio" />
+  <meta name="apple-mobile-web-app-title" content="L. Borabo" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="googlebot" content="index, follow" />
   <meta name="google-site-verification" content="Ah7o-pOZUNHM_1AbkOJkT2hwLzigcQy6Xj4IdAclQA0" />
@@ -27,14 +31,17 @@
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="/lmb.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
 
   <!-- Open Graph / Facebook / LinkedIn / Discord -->
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content="profile" />
+  <meta property="profile:first_name" content="Lawrence" />
+  <meta property="profile:last_name" content="Borabo" />
   <meta property="og:site_name" content="Lawrence Borabo Portfolio" />
   <meta property="og:url" content="%PUBLIC_SITE_URL%/" />
   <meta property="og:title" content="Lawrence Borabo — Web Developer | WordPress, PHP &amp; Next.js" />
   <meta property="og:description"
-    content="Explore the portfolio and engineering archives of Lawrence Borabo — Junior Web Developer specializing in WordPress optimization plugins, PHP systems, and modern Next.js applications." />
+    content="Portfolio and engineering archives of Lawrence Borabo — Junior Web Developer building WordPress optimization plugins, PHP systems, and Next.js web apps." />
   <meta property="og:image" content="%PUBLIC_SITE_URL%/social-preview.png" />
   <meta property="og:image:url" content="%PUBLIC_SITE_URL%/social-preview.png" />
   <meta property="og:image:secure_url" content="%PUBLIC_SITE_URL%/social-preview.png" />
@@ -49,7 +56,7 @@
   <meta name="twitter:url" content="%PUBLIC_SITE_URL%/" />
   <meta name="twitter:title" content="Lawrence Borabo — Web Developer | WordPress, PHP &amp; Next.js" />
   <meta name="twitter:description"
-    content="Explore the portfolio and engineering archives of Lawrence Borabo — Junior Web Developer specializing in WordPress optimization plugins, PHP systems, and modern Next.js applications." />
+    content="Portfolio and engineering archives of Lawrence Borabo — Junior Web Developer building WordPress optimization plugins, PHP systems, and Next.js web apps." />
   <meta name="twitter:image" content="%PUBLIC_SITE_URL%/social-preview.png" />
   <meta name="twitter:image:alt" content="Lawrence Borabo — Web Developer Portfolio Preview" />
 
@@ -62,7 +69,9 @@
         "@type": "Person",
         "@id": "%PUBLIC_SITE_URL%/#person",
         "name": "Lawrence Borabo",
+        "alternateName": "L. Borabo",
         "jobTitle": "Junior Web Developer",
+        "description": "Junior Web Developer specializing in WordPress optimization plugins, PHP backend systems, MySQL database operations, and modern Next.js applications.",
         "url": "%PUBLIC_SITE_URL%/",
         "image": "%PUBLIC_SITE_URL%/lmb.png",
         "sameAs": [
@@ -80,8 +89,12 @@
           "name": "Guanzon Group of Companies"
         },
         "alumniOf": {
-          "@type": "EducationalOrganization",
+          "@type": "CollegeOrUniversity",
           "name": "Universidad de Dagupan"
+        },
+        "hasCredential": {
+          "@type": "EducationalOccupationalCredential",
+          "name": "Computer Systems Servicing NC II"
         },
         "knowsAbout": [
           "WordPress Plugin Development",
@@ -109,6 +122,40 @@
           "@id": "%PUBLIC_SITE_URL%/#person"
         },
         "inLanguage": "en-US"
+      },
+      {
+        "@type": "ProfilePage",
+        "@id": "%PUBLIC_SITE_URL%/#profilepage",
+        "url": "%PUBLIC_SITE_URL%/",
+        "name": "Lawrence Borabo — Web Developer Portfolio",
+        "isPartOf": {
+          "@id": "%PUBLIC_SITE_URL%/#website"
+        },
+        "mainEntity": {
+          "@id": "%PUBLIC_SITE_URL%/#person"
+        },
+        "inLanguage": "en-US",
+        "dateModified": "2026-12-24"
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "KWIP Image",
+        "description": "WordPress image optimization and WebP delivery plugin using server-level rewrite rules and background WP-Cron queues.",
+        "codeRepository": "https://github.com/borabolawrence/KWIP-Image",
+        "programmingLanguage": ["PHP", "JavaScript"],
+        "author": {
+          "@id": "%PUBLIC_SITE_URL%/#person"
+        }
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "KWIP Animation",
+        "description": "Visual point-and-click GSAP animation builder for WordPress with a React iframe inspector and zero-bloat public runtime.",
+        "codeRepository": "https://github.com/borabolawrence/KWIP-Animation",
+        "programmingLanguage": ["PHP", "JavaScript"],
+        "author": {
+          "@id": "%PUBLIC_SITE_URL%/#person"
+        }
       }
     ]
   }

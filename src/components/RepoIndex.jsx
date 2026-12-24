@@ -106,15 +106,26 @@ export default function RepoIndex({ onReposLoaded }) {
   }, [fetchRepos])
 
   return (
-    <section id="index" ref={sectionRef} className="github-index panel" data-color="light">
+    <section
+      id="index"
+      ref={sectionRef}
+      aria-labelledby="index-heading"
+      className="github-index panel"
+      data-color="light"
+    >
       <div className="section-header">
-        <h2 className="display-title auto-split">
+        <h2 id="index-heading" className="display-title auto-split">
           <SplitText text="Repository Index" />
         </h2>
         <p className="reveal-fade">Live data sourced from the open-source workspace.</p>
       </div>
 
-      <div className="repo-grid" id="github-container">
+      <div
+        className="repo-grid"
+        id="github-container"
+        aria-live="polite"
+        aria-busy={loading}
+      >
         {loading && (
           <div
             id="gh-loader"
@@ -145,7 +156,7 @@ export default function RepoIndex({ onReposLoaded }) {
               onClick={fetchRepos}
               style={{ background: 'transparent', border: 'none' }}
             >
-              RETRY ↻
+              RETRY <span aria-hidden="true">↻</span>
             </button>
           </div>
         )}
@@ -166,7 +177,8 @@ export default function RepoIndex({ onReposLoaded }) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              INSPECT SOURCE ↗
+              INSPECT SOURCE <span aria-hidden="true">↗</span>
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </div>
         )}
@@ -179,7 +191,11 @@ export default function RepoIndex({ onReposLoaded }) {
                 <h3 className="repo-name">{repo.name}</h3>
                 <div className="repo-meta-badges">
                   {repo.stargazers_count > 0 && (
-                    <span className="repo-lang mono-label">★ {repo.stargazers_count}</span>
+                    <span className="repo-lang mono-label">
+                      <span aria-hidden="true">★ </span>
+                      <span className="sr-only">Stars: </span>
+                      {repo.stargazers_count}
+                    </span>
                   )}
                   <span className="repo-lang mono-label">{repo.language || 'CODE'}</span>
                 </div>
@@ -193,7 +209,8 @@ export default function RepoIndex({ onReposLoaded }) {
                 rel="noopener noreferrer"
                 className="tech-link magnetic-link"
               >
-                INSPECT SOURCE ↗
+                INSPECT SOURCE <span aria-hidden="true">↗</span>
+                <span className="sr-only"> for {repo.name} (opens in a new tab)</span>
               </a>
             </article>
           ))}
@@ -206,7 +223,8 @@ export default function RepoIndex({ onReposLoaded }) {
           rel="noopener noreferrer"
           className="btn-brutalist btn-secondary magnetic-link"
         >
-          VIEW FULL GITHUB ARCHIVE ↗
+          VIEW FULL GITHUB ARCHIVE <span aria-hidden="true">↗</span>
+          <span className="sr-only"> (opens in a new tab)</span>
         </a>
       </div>
     </section>

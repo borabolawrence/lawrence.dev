@@ -2,10 +2,10 @@ import { personalData, heroData } from '../data/portfolioData'
 
 export default function HeroSection({ onOpenContact }) {
   return (
-    <section id="hero" className="hero-section" data-color="light">
+    <section id="hero" className="hero-section" data-color="light" aria-labelledby="hero-heading">
       <div className="hero-grid">
         <div className="hero-text-block">
-          <h1 className="kinetic-heading">
+          <h1 id="hero-heading" className="kinetic-heading">
             {heroData.kineticWords.map((word, index) => (
               <span key={index}>
                 <span className="mask-wrap">
@@ -22,14 +22,14 @@ export default function HeroSection({ onOpenContact }) {
 
         <div className="hero-actions meta-item">
           <a href="#work" className="btn-brutalist btn-primary magnetic-link">
-            VIEW PROJECTS ↓
+            VIEW PROJECTS <span aria-hidden="true">↓</span>
           </a>
           <button
             type="button"
             onClick={() => onOpenContact?.('hiring')}
             className="btn-brutalist btn-secondary magnetic-link"
           >
-            GET IN TOUCH ✉
+            GET IN TOUCH <span aria-hidden="true">✉</span>
           </button>
           <div className="hero-social-links">
             <a
@@ -38,7 +38,8 @@ export default function HeroSection({ onOpenContact }) {
               rel="noopener noreferrer"
               className="mono-link hover-underline"
             >
-              GITHUB ↗
+              GITHUB <span aria-hidden="true">↗</span>
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
             <span className="separator" aria-hidden="true">/</span>
             <a
@@ -47,7 +48,8 @@ export default function HeroSection({ onOpenContact }) {
               rel="noopener noreferrer"
               className="mono-link hover-underline"
             >
-              LINKEDIN ↗
+              LINKEDIN <span aria-hidden="true">↗</span>
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </div>
         </div>

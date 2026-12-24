@@ -47,6 +47,7 @@ export default function ContactModal({ isOpen, initialIntent = 'resume', onClose
   const pointerGlowRef = useRef(null)
   const helperRef = useRef(null)
   const nameInputRef = useRef(null)
+  const successReturnBtnRef = useRef(null)
   const previousFocusRef = useRef(null)
   const activeTlRef = useRef(null)
   const isClosingRef = useRef(false)
@@ -321,6 +322,13 @@ export default function ContactModal({ isOpen, initialIntent = 'resume', onClose
     }
   }, [])
 
+  // Move focus to the return button when the form transitions to sent state
+  useEffect(() => {
+    if (submitState === 'sent' && isOpen) {
+      queueMicrotask(() => successReturnBtnRef.current?.focus({ preventScroll: true }))
+    }
+  }, [submitState, isOpen])
+
   // Escape key & Tab focus trap inside dialog
   useEffect(() => {
     if (!shouldRender || !isOpen) return
@@ -409,13 +417,15 @@ export default function ContactModal({ isOpen, initialIntent = 'resume', onClose
 
   const handleCopyEmail = () => {
     if (!email) return
-    navigator.clipboard.writeText(email)
+    navigator.clipboard?.writeText(email).catch(() => {})
     setCopiedEmail(true)
     setTimeout(() => setCopiedEmail(false), 2400)
   }
 
   const handleCopyFormattedInquiry = () => {
-    navigator.clipboard.writeText(`Subject: ${activeIntent.subject}\n\n${buildInquiryBody()}`)
+    navigator.clipboard
+      ?.writeText(`Subject: ${activeIntent.subject}\n\n${buildInquiryBody()}`)
+      .catch(() => {})
     setCopiedMessage(true)
     setTimeout(() => setCopiedMessage(false), 2400)
   }
@@ -499,6 +509,7 @@ export default function ContactModal({ isOpen, initialIntent = 'resume', onClose
         role="dialog"
         aria-modal="true"
         aria-labelledby="contact-modal-title"
+        aria-describedby="contact-modal-desc"
         className="contact-modal-shell"
         onMouseMove={handlePointerMove}
         onMouseLeave={handlePointerLeave}
@@ -545,14 +556,14 @@ export default function ContactModal({ isOpen, initialIntent = 'resume', onClose
                 <span className="modal-anim-word modal-accent-word">CONTACT</span>
               </span>
             </h2>
-            <p className="modal-subtitle modal-anim-stagger">
+            <p id="contact-modal-desc" className="modal-subtitle modal-anim-stagger">
               Send a message or request my full CV — replies typically within 24 hours.
             </p>
           </div>
 
           {/* Form or Sent Success State */}
           {submitState === 'sent' ? (
-            <div className="modal-success-state modal-anim-stagger" role="status">
+            <div className="modal-success-state modal-anim-stagger" role="status" aria-live="polite">
               <div className="modal-success-orb" aria-hidden="true">
                 <span>✓</span>
               </div>
@@ -567,6 +578,7 @@ export default function ContactModal({ isOpen, initialIntent = 'resume', onClose
                   Send Another Message
                 </button>
                 <button
+                  ref={successReturnBtnRef}
                   type="button"
                   onClick={triggerClose}
                   className="liquid-btn-primary"
@@ -683,6 +695,9 @@ export default function ContactModal({ isOpen, initialIntent = 'resume', onClose
                       >
                         {copiedEmail ? '✓ COPIED' : 'COPY'}
                       </button>
+                      <span className="sr-only" role="status" aria-live="polite">
+                        {copiedEmail ? 'Email address copied to clipboard.' : ''}
+                      </span>
                     </>
                   )}
                 </div>
@@ -697,6 +712,9 @@ export default function ContactModal({ isOpen, initialIntent = 'resume', onClose
                       {copiedMessage ? '✓ Copied' : 'Copy Message'}
                     </button>
                   )}
+                  <span className="sr-only" role="status" aria-live="polite">
+                    {copiedMessage ? 'Formatted inquiry copied to clipboard.' : ''}
+                  </span>
 
                   <button
                     type="submit"

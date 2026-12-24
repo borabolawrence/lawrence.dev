@@ -4,6 +4,8 @@ import { palettes, applyPaletteToDOM } from '../data/paletteData'
 export default function PaletteSwitcher({ currentPalette, onPaletteChange }) {
   const [isOpen, setIsOpen] = useState(false)
   const menuRef = useRef(null)
+  const triggerRef = useRef(null)
+  const optionRefs = useRef([])
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -12,28 +14,55 @@ export default function PaletteSwitcher({ currentPalette, onPaletteChange }) {
       }
     }
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setIsOpen(false)
+      if (e.key === 'Escape') {
+        setIsOpen(false)
+        triggerRef.current?.focus()
+      }
     }
 
     if (isOpen) {
       document.addEventListener('mousedown', handleClickOutside)
       document.addEventListener('keydown', handleKeyDown)
+      const selectedIdx = Math.max(
+        0,
+        palettes.findIndex((p) => p.id === currentPalette.id),
+      )
+      queueMicrotask(() => optionRefs.current[selectedIdx]?.focus())
     }
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
       document.removeEventListener('keydown', handleKeyDown)
     }
-  }, [isOpen])
+  }, [isOpen, currentPalette.id])
 
   const handleSelect = (palette) => {
     applyPaletteToDOM(palette)
     if (onPaletteChange) onPaletteChange(palette)
     setIsOpen(false)
+    triggerRef.current?.focus()
+  }
+
+  const handleListKeyDown = (e, index) => {
+    const count = palettes.length
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      optionRefs.current[(index + 1) % count]?.focus()
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      optionRefs.current[(index - 1 + count) % count]?.focus()
+    } else if (e.key === 'Home') {
+      e.preventDefault()
+      optionRefs.current[0]?.focus()
+    } else if (e.key === 'End') {
+      e.preventDefault()
+      optionRefs.current[count - 1]?.focus()
+    }
   }
 
   return (
     <div className="relative inline-block font-mono text-xs" ref={menuRef}>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         className="palette-switcher-btn group flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 border border-current/30 hover:border-current text-xs uppercase tracking-wider cursor-pointer transition-all select-none bg-current/5 hover:bg-current/10"
@@ -42,11 +71,14 @@ export default function PaletteSwitcher({ currentPalette, onPaletteChange }) {
           borderColor: isOpen ? currentPalette.accent : undefined,
         }}
         title="Open color palette calibration"
+        aria-haspopup="listbox"
+        aria-controls="palette-listbox"
         aria-expanded={isOpen}
-        aria-label="Color palette selector"
+        aria-label={`Color palette: ${currentPalette.name}. Change color palette`}
       >
         {/* Glowing Active Dot */}
         <span
+          aria-hidden="true"
           className="w-2.5 h-2.5 rounded-full inline-block flex-shrink-0 transition-transform duration-300 group-hover:scale-125"
           style={{
             backgroundColor: currentPalette.accent,
@@ -55,12 +87,12 @@ export default function PaletteSwitcher({ currentPalette, onPaletteChange }) {
         />
 
         {/* Current Palette Label */}
-        <span className="font-semibold tracking-wider max-w-[92px] sm:max-w-none truncate">
+        <span className="font-semibold tracking-wider max-w-[70px] min-[380px]:max-w-[92px] sm:max-w-none truncate">
           {currentPalette.label}
         </span>
 
         {/* Mini 3-tone swatch bar */}
-        <span className="hidden sm:inline-flex items-center gap-0.5 ml-1 border border-current/20 p-0.5 rounded-sm">
+        <span aria-hidden="true" className="hidden sm:inline-flex items-center gap-0.5 ml-1 border border-current/20 p-0.5 rounded-sm">
           <span
             className="w-1.5 h-2.5 rounded-xs inline-block"
             style={{ backgroundColor: currentPalette.bgDark }}
@@ -88,15 +120,16 @@ export default function PaletteSwitcher({ currentPalette, onPaletteChange }) {
 
       {isOpen && (
         <div
-          className="fixed left-4 right-4 top-[4.25rem] sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2.5 sm:w-[350px] p-3.5 border border-white/20 bg-[#0A0A0C] text-[#F5F5F7] shadow-[0_25px_60px_rgba(0,0,0,0.85)] z-50 space-y-2.5 rounded-xs"
+          className="palette-dropdown p-3.5 border border-white/20 bg-[#0A0A0C] text-[#F5F5F7] shadow-[0_25px_60px_rgba(0,0,0,0.85)] z-50 rounded-xs"
           style={{
             boxShadow: `0 20px 50px -10px rgba(0,0,0,0.9), 0 0 25px -5px ${currentPalette.accentGlow || 'transparent'}`,
           }}
         >
           {/* Header Bar */}
-          <div className="flex justify-between items-center pb-2.5 border-b border-white/10 text-[10px] uppercase tracking-wider text-white">
+          <div className="flex justify-between items-center pb-2.5 border-b border-white/10 text-[10px] uppercase tracking-wider text-white shrink-0">
             <span className="font-bold flex items-center gap-1.5">
               <span
+                aria-hidden="true"
                 className="w-1.5 h-1.5 rounded-full inline-block"
                 style={{
                   backgroundColor: currentPalette.accent,
@@ -109,14 +142,26 @@ export default function PaletteSwitcher({ currentPalette, onPaletteChange }) {
           </div>
 
           {/* Palette List */}
-          <div className="space-y-1.5 max-h-[65vh] sm:max-h-[360px] overflow-y-auto pr-1">
-            {palettes.map((p) => {
+          <div
+            id="palette-listbox"
+            role="listbox"
+            aria-label="Color palettes"
+            data-lenis-prevent
+            className="palette-dropdown-list overflow-y-auto overscroll-contain pr-1"
+          >
+            {palettes.map((p, index) => {
               const isSelected = p.id === currentPalette.id
               return (
                 <button
                   key={p.id}
+                  ref={(el) => {
+                    optionRefs.current[index] = el
+                  }}
                   type="button"
+                  role="option"
+                  aria-selected={isSelected}
                   onClick={() => handleSelect(p)}
+                  onKeyDown={(e) => handleListKeyDown(e, index)}
                   className={`w-full text-left p-2.5 border transition-all cursor-pointer flex flex-col gap-1.5 rounded-xs ${
                     isSelected
                       ? 'border-white text-white font-bold'
@@ -128,10 +173,11 @@ export default function PaletteSwitcher({ currentPalette, onPaletteChange }) {
                     boxShadow: isSelected ? `0 0 16px ${p.accent}30` : undefined,
                   }}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-mono text-white/40">[{p.num}]</span>
                       <span
+                        aria-hidden="true"
                         className="w-3 h-3 rounded-full flex-shrink-0 transition-transform duration-200"
                         style={{
                           backgroundColor: p.accent,
@@ -154,36 +200,35 @@ export default function PaletteSwitcher({ currentPalette, onPaletteChange }) {
                       </span>
                       {isSelected ? (
                         <span
+                          aria-hidden="true"
                           className="text-xs font-black"
                           style={{ color: p.accent }}
-                          aria-label="Selected"
                         >
                           ✓
                         </span>
                       ) : (
-                        <span className="text-[10px] text-white/30">→</span>
+                        <span aria-hidden="true" className="text-[10px] text-white/30">
+                          →
+                        </span>
                       )}
                     </div>
                   </div>
 
                   {/* Subtitle & Tri-tone Preview Bar */}
-                  <div className="flex items-center justify-between text-[10px] text-white/60">
+                  <div className="flex items-center justify-between w-full text-[10px] text-white/60">
                     <span className="truncate max-w-[200px]">{p.subtitle}</span>
-                    <span className="inline-flex items-center gap-1">
+                    <span aria-hidden="true" className="inline-flex items-center gap-1">
                       <span
                         className="w-2.5 h-2 rounded-xs border border-white/20"
                         style={{ backgroundColor: p.bgDark }}
-                        title="Dark Background"
                       />
                       <span
                         className="w-2.5 h-2 rounded-xs border border-white/20"
                         style={{ backgroundColor: p.bgLight }}
-                        title="Light Background"
                       />
                       <span
                         className="w-2.5 h-2 rounded-xs"
                         style={{ backgroundColor: p.accent }}
-                        title="Accent"
                       />
                     </span>
                   </div>
@@ -193,7 +238,7 @@ export default function PaletteSwitcher({ currentPalette, onPaletteChange }) {
           </div>
 
           {/* Quick Footer Status */}
-          <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[10px] text-white/40">
+          <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[10px] text-white/40 shrink-0">
             <span>ESC TO CLOSE</span>
             <span>PERSISTED TO STORAGE</span>
           </div>

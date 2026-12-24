@@ -17,7 +17,12 @@ export default function SplitText({ text, className = '' }) {
             }
             return segment
           })}
-          {lineIndex < lines.length - 1 && <br />}
+          {lineIndex < lines.length - 1 && (
+            <>
+              {' '}
+              <br />
+            </>
+          )}
         </span>
       ))}
     </span>

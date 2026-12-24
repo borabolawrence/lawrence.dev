@@ -1,0 +1,21 @@
+{
+  "name": "Lawrence Borabo — Web Developer Portfolio",
+  "short_name": "L. Borabo",
+  "description": "Portfolio of Lawrence Borabo, Junior Web Developer specializing in WordPress plugins, PHP systems, MySQL, and Next.js web applications.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F7F9",
+  "theme_color": "#0A0A0C",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/lmb.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    }
+  ]
+}

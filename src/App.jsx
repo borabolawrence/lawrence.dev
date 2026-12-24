@@ -14,10 +14,11 @@ import ContactSection from './components/ContactSection'
 import ContactModal from './components/ContactModal'
 
 import { checkShouldPlayIntro } from './utils/introUtils'
-import { initSmoothScroll } from './utils/smoothScroll'
+import { initSmoothScroll, getLenis } from './utils/smoothScroll'
 import { getSavedPalette, applyPaletteToDOM } from './data/paletteData'
 import {
   bindMagneticLinks,
+  bindOrientationRefresh,
   initThemeScrollTriggers,
   playHeroAnimation,
   resetHeroToHidden,
@@ -47,10 +48,25 @@ export default function App() {
   // Initialize Lenis smooth easing scroll
   useEffect(() => {
     const cleanupScroll = initSmoothScroll()
+    const cleanupOrientation = bindOrientationRefresh(() => {
+      getLenis()?.resize()
+    })
     return () => {
+      cleanupOrientation()
       cleanupScroll()
     }
   }, [])
+
+  // Pause Lenis background scroll while intro overlay is open
+  useEffect(() => {
+    const lenis = getLenis()
+    if (!lenis) return
+    if (shouldRunIntro) {
+      lenis.stop()
+    } else if (!contactModal.isOpen) {
+      lenis.start()
+    }
+  }, [shouldRunIntro, contactModal.isOpen])
 
   const handleIntroComplete = (palette) => {
     sessionStorage.setItem('portfolio_intro_seen', 'true')
@@ -101,7 +117,15 @@ export default function App() {
 
       ScrollTrigger.refresh()
 
+      let active = true
+      if (document.fonts?.ready) {
+        document.fonts.ready.then(() => {
+          if (active) ScrollTrigger.refresh()
+        })
+      }
+
       return () => {
+        active = false
         cleanupMagnetic()
       }
     }, containerRef)
@@ -112,23 +136,32 @@ export default function App() {
     }
   }, [shouldRunIntro])
 
+  const isBackgroundInert = shouldRunIntro || contactModal.isOpen
+
   return (
     <div ref={containerRef}>
+      {!isBackgroundInert && (
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
+      )}
       {shouldRunIntro && <IntroLoader onComplete={handleIntroComplete} />}
-      <Navbar
-        onReplayIntro={handleReplayIntro}
-        currentPalette={currentPalette}
-        onPaletteChange={setCurrentPalette}
-        onOpenContact={openContactModal}
-      />
-      <main>
-        <HeroSection onOpenContact={openContactModal} />
-        <ProjectShowcase onOpenContact={openContactModal} />
-        <SkillsSection />
-        <RepoIndex onReposLoaded={handleReposLoaded} />
-        <ProfileSection onOpenContact={openContactModal} />
-        <ContactSection onOpenContact={openContactModal} />
-      </main>
+      <div inert={isBackgroundInert || undefined} aria-hidden={isBackgroundInert || undefined}>
+        <Navbar
+          onReplayIntro={handleReplayIntro}
+          currentPalette={currentPalette}
+          onPaletteChange={setCurrentPalette}
+          onOpenContact={openContactModal}
+        />
+        <main id="main-content" tabIndex={-1}>
+          <HeroSection onOpenContact={openContactModal} />
+          <ProjectShowcase onOpenContact={openContactModal} />
+          <SkillsSection />
+          <RepoIndex onReposLoaded={handleReposLoaded} />
+          <ProfileSection onOpenContact={openContactModal} />
+          <ContactSection onOpenContact={openContactModal} />
+        </main>
+      </div>
       <ContactModal
         isOpen={contactModal.isOpen}
         initialIntent={contactModal.intent}
